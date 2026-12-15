@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpiderX — Season 1 | Official Minecraft Server Portal</title>
+  <meta name="description" content="Official informational portal for SpiderX Season 1 (spiderx.ddns.net:25597) — Survival, Player Economy, Teams, Crates, Cosmetics, and Spidey Games." />
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#07070a',
+            surface: '#0f0f15',
+            surfaceHover: '#161620',
+            spideyGold: '#ffd700',
+            spideyOrange: '#ff8c00',
+            spideyAmber: '#ffa500',
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #07070a;
+      color: #f3f4f6;
+      overflow-x: hidden;
+    }
+
+    /* Signature SpiderX Gold-to-Orange Gradient Text */
+    .text-spiderx-gradient {
+      background: linear-gradient(90deg, #ff8c00 0%, #ffa500 50%, #ffd700 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .bg-spiderx-gradient {
+      background: linear-gradient(135deg, #ff8c00 0%, #ffb700 100%);
+    }
+
+    /* Subtle Glass & Glow Cards */
+    .glass-nav {
+      background: rgba(7, 7, 10, 0.8);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 140, 0, 0.14);
+    }
+
+    .obsidian-card {
+      background: linear-gradient(180deg, rgba(18, 18, 26, 0.92) 0%, rgba(12, 12, 18, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .obsidian-card:hover {
+      border-color: rgba(255, 140, 0, 0.38);
+      box-shadow: 0 12px 32px -12px rgba(255, 140, 0, 0.22);
+      transform: translateY(-2px);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #07070a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #232332;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ff8c00;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-500 selection:text-black">
+
+  <!-- Interactive Ambient Grid & Ember Canvas -->
+  <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-60"></canvas>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Sticky Glass Navigation Bar -->
+  <header class="sticky top-0 z-40 glass-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+
+        <!-- Brand Wordmark (Geometric X Emblem — No Spider Imagery) -->
+        <a href="#overview" class="flex items-center gap-3 group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500/20 to-yellow-500/10 border border-orange-500/40 flex items-center justify-center shadow-lg shadow-orange-500/10 group-hover:border-orange-400 transition">
+            <!-- Geometric Hexagonal X Crest -->
+            <svg class="w-6 h-6 text-orange-400 group-hover:scale-105 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" class="text-orange-500/40" />
+              <line x1="8.5" y1="8.5" x2="15.5" y2="15.5" />
+              <line x1="15.5" y1="8.5" x2="8.5" y2="15.5" />
+            </svg>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl sm:text-2xl font-black tracking-tight text-spiderx-gradient">SPIDERX</span>
+            <span class="hidden xs:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold tracking-wider uppercase bg-orange-500/15 text-orange-300 border border-orange-500/30">
+              Season 1
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-gray-300">
+          <a href="#overview" class="hover:text-orange-400 transition">Overview</a>
+          <a href="#gamemodes" class="hover:text-orange-400 transition">Features</a>
+          <a href="#commands" class="hover:text-orange-400 transition">Commands</a>
+          <a href="#rules" class="hover:text-orange-400 transition">Rules</a>
+          <a href="#spidey-games" class="hover:text-yellow-400 transition flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-ping"></span>
+            Spidey Games
+          </a>
+        </nav>
+
+        <!-- Actions: Copy IP & Mobile Menu Toggle -->
+        <div class="flex items-center gap-2.5">
+          <button
+            onclick="copyText('spiderx.ddns.net:25597', 'Server IP copied to clipboard!')"
+            class="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-spiderx-gradient text-black font-bold text-xs sm:text-sm shadow-lg shadow-orange-500/20 hover:brightness-110 active:scale-95 transition cursor-pointer"
+            title="Click to copy server IP"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span class="hidden sm:inline font-mono">spiderx.ddns.net:25597</span>
+            <span class="sm:hidden">Copy IP</span>
+          </button>
+
+          <!-- Mobile Hamburger Button -->
+          <button
+            id="mobile-menu-btn"
+            aria-label="Toggle Menu"
+            class="md:hidden p-2.5 rounded-xl bg-surface border border-white/10 text-gray-300 hover:text-white hover:border-orange-500/40 transition"
+          >
+            <svg id="menu-icon-open" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <svg id="menu-icon-close" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Navigation -->
+      <div id="mobile-menu" class="hidden md:hidden pb-4 pt-2 border-t border-white/10 space-y-1">
+        <a href="#overview" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-orange-400">Overview</a>
+        <a href="#gamemodes" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-orange-400">Features & Gamemodes</a>
+        <a href="#commands" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-orange-400">Commands & Guide</a>
+        <a href="#rules" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-orange-400">Server Rules</a>
+        <a href="#spidey-games" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-yellow-400 hover:bg-white/5">Spidey Games — Season 1</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- ==================== 1. HERO SECTION ==================== -->
+    <section id="overview" class="pt-14 pb-20 sm:pt-20 sm:pb-28 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-5xl mx-auto text-center">
+
+        <!-- Live Status Pill -->
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-surface/90 border border-orange-500/30 shadow-lg shadow-orange-500/5 mb-7">
+          <span class="relative flex h-2.5 w-2.5">
+            <span id="status-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span id="status-dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          </span>
+          <span class="text-xs sm:text-sm font-bold tracking-wider uppercase text-gray-200">
+            Season 1 Live <span class="text-gray-500 mx-1">•</span> Paper 26.3 <span class="text-gray-500 mx-1">•</span> <span id="player-count-badge" class="text-orange-400">50 Slots</span>
+          </span>
+        </div>
+
+        <!-- Main Hero Title -->
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08] mb-6">
+          <span class="text-spiderx-gradient">SPIDERX</span>
+          <span class="block sm:inline text-white"> — SEASON 1</span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="max-w-2xl mx-auto text-base sm:text-lg lg:text-xl text-gray-400 leading-relaxed mb-10">
+          Enter a next-generation Survival SMP realm engineered for competitive progression. Build your empire, dominate the player-driven economy, form unstoppable teams, unlock crates & cosmetics, and prepare for <span class="text-yellow-300 font-semibold">Spidey Games</span>.
+        </p>
+
+        <!-- Interactive Server IP Copy Box -->
+        <div class="max-w-xl mx-auto mb-9">
+          <div
+            onclick="copyText('spiderx.ddns.net:25597', 'Copied IP: spiderx.ddns.net:25597')"
+            class="group relative flex items-center justify-between p-2 pl-4 sm:pl-6 rounded-2xl bg-surface border border-orange-500/35 hover:border-orange-400 shadow-2xl shadow-orange-500/10 cursor-pointer transition-all"
+          >
+            <div class="flex items-center gap-3 text-left overflow-hidden">
+              <div class="hidden sm:flex w-10 h-10 rounded-xl bg-orange-500/10 border border-orange-500/20 items-center justify-center shrink-0 text-orange-400">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                  <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                  <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                  <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                </svg>
+              </div>
+              <div class="truncate">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Java Edition Server Address</div>
+                <div class="font-mono text-base sm:text-xl font-bold text-white group-hover:text-orange-300 transition truncate">
+                  spiderx.ddns.net:25597
+                </div>
+              </div>
+            </div>
+
+            <span class="shrink-0 ml-3 px-4 py-3 rounded-xl bg-spiderx-gradient text-black font-extrabold text-xs sm:text-sm tracking-wide uppercase group-hover:brightness-110 transition">
+              Copy IP
+            </span>
+          </div>
+          <p id="live-status-subtext" class="mt-2.5 text-xs text-gray-500">
+            Click the box above to copy the IP and join on Minecraft Java 1.21+ / 26.3
+          </p>
+        </div>
+
+        <!-- Direct CTA Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4">
+          <a
+            href="https://discord.gg/4aR75qXbTJ"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white font-bold text-sm sm:text-base shadow-lg shadow-[#5865F2]/25 transition active:scale-95"
+          >
+            <!-- Discord Mark SVG -->
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+            </svg>
+            Join Discord Community
+          </a>
+
+          <a
+            href="#commands"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-surface hover:bg-surfaceHover text-gray-200 font-bold text-sm sm:text-base border border-white/10 hover:border-orange-500/40 transition"
+          >
+            Explore Server Guide
+            <svg class="w-4 h-4 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+
+        <!-- Quick Stats Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-14 max-w-4xl mx-auto">
+          <div class="obsidian-card rounded-2xl p-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-gray-400">Version</div>
+            <div class="text-lg sm:text-xl font-extrabold text-white mt-1">Paper 26.3</div>
+          </div>
+          <div class="obsidian-card rounded-2xl p-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-gray-400">Capacity</div>
+            <div class="text-lg sm:text-xl font-extrabold text-orange-400 mt-1">50 Players</div>
+          </div>
+          <div class="obsidian-card rounded-2xl p-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-gray-400">Season</div>
+            <div class="text-lg sm:text-xl font-extrabold text-yellow-400 mt-1">Season 1</div>
+          </div>
+          <div class="obsidian-card rounded-2xl p-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-gray-400">Events</div>
+            <div class="text-lg sm:text-xl font-extrabold text-cyan-400 mt-1">Spidey Games</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. SERVER FEATURES & GAMEMODES ==================== -->
+    <section id="gamemodes" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <span class="text-xs font-bold uppercase tracking-widest text-orange-400">Realm Overview</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-white mt-2">Built for Action, Strategy & Progression</h2>
+          <p class="text-gray-400 text-sm sm:text-base mt-3">
+            Every system on SpiderX is tuned for smooth performance, balanced economy progression, and high-stakes competition.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          <!-- Card 1: Survival & Economy -->
+          <div class="obsidian-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-5">
+                <!-- Coin / Crown SVG -->
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M14.8 9A2 2 0 0 0 13 8h-2a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-1.8-1"></path>
+                  <path d="M12 6v2m0 8v2"></path>
+                </svg>
+              </div>
+              <h3 class="text-xl font-bold text-white mb-2.5">Survival & Player Economy</h3>
+              <p class="text-gray-400 text-sm leading-relaxed mb-5">
+                Build automated farms, trade rare gear on the Auction House (<code class="text-orange-300 font-mono">/ah</code>), sell bulk harvests in seconds with Sellwands, and hunt high-value targets via the Bounty board.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-3 border-t border-white/5">
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-amber-300">/coins</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-amber-300">/ah</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-amber-300">/shop</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-amber-300">/bounty</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Teams & PvP -->
+          <div class="obsidian-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 mb-5">
+                <!-- Crossed Swords / Shield SVG -->
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <path d="M9 12l2 2 4-4"></path>
+                </svg>
+              </div>
+              <h3 class="text-xl font-bold text-white mb-2.5">Teams, Alliances & Warzone PvP</h3>
+              <p class="text-gray-400 text-sm leading-relaxed mb-5">
+                Found your own faction with BetterTeams (<code class="text-rose-300 font-mono">/team</code>). Manage shared team banks, private team warps, ender chests, and formal alliances—or step outside spawn into the Warzone for competitive PvP.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-3 border-t border-white/5">
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-rose-300">/team create</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-rose-300">/team bank</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-rose-300">/team ally</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Crates, Cosmetics & Shards -->
+          <div class="obsidian-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400 mb-5">
+                <!-- Sparkle / Crystal SVG -->
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+              </div>
+              <h3 class="text-xl font-bold text-white mb-2.5">Crates, Shards & Custom Cosmetics</h3>
+              <p class="text-gray-400 text-sm leading-relaxed mb-5">
+                Open reward crates at spawn, earn Shards in the AFK zone, and customize your in-game presence with player glow outlines (<code class="text-violet-300 font-mono">/glow</code>), chat colors, and prestige titles (<code class="text-violet-300 font-mono">/tag</code>).
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-3 border-t border-white/5">
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-violet-300">/glow</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-violet-300">/chatcolor</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-violet-300">/tag</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-violet-300">/shards</span>
+            </div>
+          </div>
+
+          <!-- Card 4: Fast Exploration & Warps -->
+          <div class="obsidian-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-5">
+                <!-- Compass SVG -->
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                </svg>
+              </div>
+              <h3 class="text-xl font-bold text-white mb-2.5">Instant RTP & Player Warps</h3>
+              <p class="text-gray-400 text-sm leading-relaxed mb-5">
+                Jump straight into untouched wilderness biomes with BetterRTP (<code class="text-cyan-300 font-mono">/rtp</code>), browse community-built shops and arenas via Player Warps (<code class="text-cyan-300 font-mono">/pw</code>), or return safely to the hub anytime.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-3 border-t border-white/5">
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-cyan-300">/rtp</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-cyan-300">/pw</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-cyan-300">/spawn</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. INTERACTIVE COMMAND & QUICK-START GUIDE ==================== -->
+    <section id="commands" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-white/5 bg-[#09090e]/70">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-orange-400">Player Handbook</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-white mt-2">Essential Server Commands</h2>
+          <p class="text-gray-400 text-sm sm:text-base mt-3">
+            Search or filter below, then click any command to copy it straight to your clipboard.
+          </p>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-8">
+          <!-- Search Input -->
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-gray-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="command-search"
+              type="text"
+              placeholder="Search commands (e.g. /rtp, team, glow, coins)..."
+              class="w-full pl-11 pr-4 py-3 rounded-xl bg-surface border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-orange-500/60 transition"
+            />
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="category-filters" class="flex flex-wrap gap-2">
+            <button data-category="all" class="filter-btn active px-3.5 py-2 rounded-xl text-xs font-bold bg-spiderx-gradient text-black transition cursor-pointer">All</button>
+            <button data-category="essential" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface text-gray-300 border border-white/10 hover:border-orange-500/40 transition cursor-pointer">Essential</button>
+            <button data-category="economy" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface text-gray-300 border border-white/10 hover:border-orange-500/40 transition cursor-pointer">Economy</button>
+            <button data-category="teams" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface text-gray-300 border border-white/10 hover:border-orange-500/40 transition cursor-pointer">Teams</button>
+            <button data-category="cosmetics" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface text-gray-300 border border-white/10 hover:border-orange-500/40 transition cursor-pointer">Cosmetics</button>
+          </div>
+        </div>
+
+        <!-- Commands Grid (Populated via JS) -->
+        <div id="commands-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <!-- Empty Search State -->
+        <div id="commands-empty" class="hidden text-center py-12 obsidian-card rounded-2xl">
+          <p class="text-gray-400 text-sm">No commands matched your search. Try clearing the filter.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. OFFICIAL SERVER RULES ==================== -->
+    <section id="rules" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="text-xs font-bold uppercase tracking-widest text-rose-400">Fair Play Policy</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-white mt-2">Official Server Rules</h2>
+          <p class="text-gray-400 text-sm sm:text-base mt-3">
+            Keep SpiderX competitive, fair, and welcoming for everyone. Ignorance of the rules is not an excuse.
+          </p>
+        </div>
+
+        <div class="space-y-3" id="rules-accordion">
+
+          <!-- Rule 1 -->
+          <div class="obsidian-card rounded-2xl overflow-hidden">
+            <button onclick="toggleRule(this)" class="w-full flex items-center justify-between p-5 text-left cursor-pointer">
+              <div class="flex items-center gap-3.5">
+                <span class="w-8 h-8 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">01</span>
+                <span class="font-bold text-white text-sm sm:text-base">No Cheating, Hacked Clients, or X-Ray</span>
+              </div>
+              <svg class="w-5 h-5 text-gray-400 transition-transform duration-200 rule-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="rule-body hidden px-5 pb-5 pt-0 text-sm text-gray-400 border-t border-white/5">
+              <p class="pt-3 leading-relaxed">
+                Any third-party modification that provides an unfair gameplay advantage—including KillAura, Fly, Speed, X-Ray texture packs/mods, auto-clickers, or baritone automation—will result in an immediate ban. Performance mods (Sodium, Lithium, Iris) and minimaps without cave/entity radar are permitted.
+              </p>
+            </div>
+          </div>
+
+          <!-- Rule 2 -->
+          <div class="obsidian-card rounded-2xl overflow-hidden">
+            <button onclick="toggleRule(this)" class="w-full flex items-center justify-between p-5 text-left cursor-pointer">
+              <div class="flex items-center gap-3.5">
+                <span class="w-8 h-8 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">02</span>
+                <span class="font-bold text-white text-sm sm:text-base">No Bug Abuse, Duping, or Lag Machines</span>
+              </div>
+              <svg class="w-5 h-5 text-gray-400 transition-transform duration-200 rule-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="rule-body hidden px-5 pb-5 pt-0 text-sm text-gray-400 border-t border-white/5">
+              <p class="pt-3 leading-relaxed">
+                Exploiting server glitches, item duplication bugs, economy loopholes, or intentionally constructing redstone/entity lag machines is strictly prohibited. Report bugs privately via a Discord support ticket for rewards.
+              </p>
+            </div>
+          </div>
+
+          <!-- Rule 3 -->
+          <div class="obsidian-card rounded-2xl overflow-hidden">
+            <button onclick="toggleRule(this)" class="w-full flex items-center justify-between p-5 text-left cursor-pointer">
+              <div class="flex items-center gap-3.5">
+                <span class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">03</span>
+                <span class="font-bold text-white text-sm sm:text-base">Respectful Chat & Zero Toxicity</span>
+              </div>
+              <svg class="w-5 h-5 text-gray-400 transition-transform duration-200 rule-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="rule-body hidden px-5 pb-5 pt-0 text-sm text-gray-400 border-t border-white/5">
+              <p class="pt-3 leading-relaxed">
+                Competitive banter is welcome, but hate speech, slurs, harassment, doxxing threats, spam, and advertising external Minecraft servers or Discord links in public chat are not tolerated.
+              </p>
+            </div>
+          </div>
+
+          <!-- Rule 4 -->
+          <div class="obsidian-card rounded-2xl overflow-hidden">
+            <button onclick="toggleRule(this)" class="w-full flex items-center justify-between p-5 text-left cursor-pointer">
+              <div class="flex items-center gap-3.5">
+                <span class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">04</span>
+                <span class="font-bold text-white text-sm sm:text-base">Fair PvP, Combat Tag & Spawn Boundaries</span>
+              </div>
+              <svg class="w-5 h-5 text-gray-400 transition-transform duration-200 rule-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="rule-body hidden px-5 pb-5 pt-0 text-sm text-gray-400 border-t border-white/5">
+              <p class="pt-3 leading-relaxed">
+                Spawn is a protected Safe Zone. Once you cross into the Warzone or wilderness, PvP is active—logging out while combat-tagged will result in instant death and inventory drop. Do not trap spawn borders with lava or obsidian.
+              </p>
+            </div>
+          </div>
+
+          <!-- Rule 5 -->
+          <div class="obsidian-card rounded-2xl overflow-hidden">
+            <button onclick="toggleRule(this)" class="w-full flex items-center justify-between p-5 text-left cursor-pointer">
+              <div class="flex items-center gap-3.5">
+                <span class="w-8 h-8 rounded-lg bg-violet-500/15 border border-violet-500/30 text-violet-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">05</span>
+                <span class="font-bold text-white text-sm sm:text-base">No Real-World Trading (IRL Trading)</span>
+              </div>
+              <svg class="w-5 h-5 text-gray-400 transition-transform duration-200 rule-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="rule-body hidden px-5 pb-5 pt-0 text-sm text-gray-400 border-t border-white/5">
+              <p class="pt-3 leading-relaxed">
+                Buying, selling, or trading in-game items, Coins, Shards, or accounts for real-world currency or external digital items is strictly forbidden.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. SPIDEY GAMES — SEASON 1 SPOTLIGHT ==================== -->
+    <section id="spidey-games" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+      <div class="max-w-5xl mx-auto">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#19130a] via-[#12101a] to-[#0c0c14] border border-orange-500/40 p-8 sm:p-12 shadow-2xl shadow-orange-500/10">
+
+          <!-- Decorative Glow Orbs -->
+          <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-orange-500/15 blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-yellow-500/10 blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+            <div class="max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-400/15 border border-yellow-400/30 text-yellow-300 text-xs font-extrabold uppercase tracking-wider mb-4">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                </svg>
+                Upcoming Flagship Tournament
+              </div>
+
+              <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white mb-4">
+                <span class="text-spiderx-gradient">SPIDEY GAMES</span> — SEASON 1
+              </h2>
+
+              <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-6">
+                Gear up for high-intensity community events, custom arena challenges, team tournaments, and exclusive Season 1 rewards. Announcements, brackets, and countdowns drop first in our official Discord.
+              </p>
+
+              <div class="flex flex-wrap gap-3">
+                <a
+                  href="https://discord.gg/4aR75qXbTJ"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-spiderx-gradient text-black font-extrabold text-sm shadow-lg shadow-orange-500/25 hover:brightness-110 transition active:scale-95"
+                >
+                  Get Notified on Discord
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                  </svg>
+                </a>
+                <button
+                  onclick="copyText('spiderx.ddns.net:25597', 'Server IP copied! Join early to gear up.')"
+                  class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-white font-semibold text-sm border border-white/10 transition cursor-pointer"
+                >
+                  Copy Server IP
+                </button>
+              </div>
+            </div>
+
+            <!-- Event Highlight Card -->
+            <div class="w-full lg:w-72 shrink-0 rounded-2xl bg-black/50 border border-white/10 p-5 backdrop-blur-md">
+              <div class="text-xs font-bold uppercase tracking-wider text-orange-400 mb-3">Season 1 Rewards Pool</div>
+              <ul class="space-y-3 text-sm text-gray-300">
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+                  Exclusive Season 1 Champion Tags
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+                  Rare Crate Keys & Shards Bundles
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                  Permanent Glow & Chat Cosmetics
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  Team Leaderboard Glory
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 6. FOOTER ==================== -->
+  <footer class="relative z-10 border-t border-white/10 bg-[#050508] py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+
+      <!-- Brand & Copyright -->
+      <div class="text-center md:text-left">
+        <div class="flex items-center justify-center md:justify-start gap-2.5 mb-2">
+          <span class="text-xl font-black tracking-tight text-spiderx-gradient">SPIDERX</span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-orange-500/15 text-orange-300 border border-orange-500/30">Season 1</span>
+        </div>
+        <p class="text-xs text-gray-500">
+          &copy; <span id="year"></span> SpiderX Network. Not affiliated with Mojang AB or Microsoft.
+        </p>
+      </div>
+
+      <!-- Links -->
+      <div class="flex flex-wrap items-center justify-center gap-5 text-xs sm:text-sm font-medium text-gray-400">
+        <button onclick="copyText('spiderx.ddns.net:25597', 'Server IP copied!')" class="hover:text-orange-400 transition font-mono cursor-pointer">
+          spiderx.ddns.net:25597
+        </button>
+        <span class="text-gray-700">•</span>
+        <a href="https://discord.gg/4aR75qXbTJ" target="_blank" rel="noopener noreferrer" class="hover:text-[#7289da] transition">
+          Discord
+        </a>
+        <span class="text-gray-700">•</span>
+        <a href="https://spiderxog.vercel.app" target="_blank" rel="noopener noreferrer" class="hover:text-yellow-400 transition">
+          Official Portal
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // 1. Set Current Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // 2. Mobile Navigation Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('menu-icon-open');
+    const iconClose = document.getElementById('menu-icon-close');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      iconOpen.classList.toggle('hidden', !isHidden);
+      iconClose.classList.toggle('hidden', isHidden);
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+      });
+    });
+
+    // 3. Clipboard Copy + Toast Notification System (Iframe-Safe Fallback)
+    function copyText(text, message = 'Copied to clipboard!') {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(message);
+      } catch (err) {
+        showToast('Press Ctrl+C to copy: ' + text);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'flex items-center gap-2.5 px-4 py-3 rounded-xl bg-[#14141d] border border-orange-500/50 text-white text-xs sm:text-sm font-semibold shadow-2xl shadow-black/80 transform translate-y-4 opacity-0 transition-all duration-300';
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-orange-400 shrink-0"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-4', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // 4. Live Minecraft Server Status Query (Graceful Fallback)
+    async function fetchServerStatus() {
+      const badge = document.getElementById('player-count-badge');
+      const subtext = document.getElementById('live-status-subtext');
+      const dot = document.getElementById('status-dot');
+      const ping = document.getElementById('status-ping');
+
+      try {
+        const res = await fetch('https://api.mcsrvstat.us/3/spiderx.ddns.net:25597');
+        if (!res.ok) throw new Error('Status fetch unavailable');
+        const data = await res.json();
+
+        if (data && data.online) {
+          const online = data.players?.online ?? 0;
+          const max = data.players?.max ?? 50;
+          badge.textContent = `${online} / ${max} Online`;
+          subtext.textContent = `Server is online (${online}/${max} players active) — Click above to copy IP`;
+          dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500';
+          ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
+        } else {
+          badge.textContent = '50 Slots';
+          subtext.textContent = 'Click the box above to copy the IP and join on Minecraft Java 1.21+ / 26.3';
+        }
+      } catch (err) {
+        badge.textContent = '50 Slots';
+      }
+    }
+    fetchServerStatus();
+
+    // 5. Searchable Server Commands Data & Renderer
+    const commandsData = [
+      { cmd: '/spawn', desc: 'Teleport safely back to the SpiderX main hub.', cat: 'essential' },
+      { cmd: '/rtp', desc: 'Randomly teleport into the wilderness to start your base.', cat: 'essential' },
+      { cmd: '/pw', desc: 'Browse and visit community-created player warps.', cat: 'essential' },
+      { cmd: '/discord', desc: 'Get the direct invite link to the SpiderX Discord.', cat: 'essential' },
+      { cmd: '/website', desc: 'Open the official SpiderX Season 1 portal link.', cat: 'essential' },
+      { cmd: '/coins', desc: 'Check your current Coin balance and leaderboard.', cat: 'economy' },
+      { cmd: '/coins pay <player> <amount>', desc: 'Send Coins directly to another player.', cat: 'economy' },
+      { cmd: '/ah', desc: 'Open the global Player Auction House to buy and sell.', cat: 'economy' },
+      { cmd: '/shop', desc: 'Access the server item and block marketplace.', cat: 'economy' },
+      { cmd: '/bounty', desc: 'View active player bounties or place a new bounty.', cat: 'economy' },
+      { cmd: '/shards', desc: 'Check your AFK Shards balance and open the Shards Shop.', cat: 'economy' },
+      { cmd: '/team create <name>', desc: 'Found a new team and invite your allies.', cat: 'teams' },
+      { cmd: '/team home', desc: 'Teleport to your team’s shared base home.', cat: 'teams' },
+      { cmd: '/team bank', desc: 'Manage your shared team vault and balance.', cat: 'teams' },
+      { cmd: '/team ally <team>', desc: 'Form a formal alliance with another team.', cat: 'teams' },
+      { cmd: '/glow <on|off>', desc: 'Toggle your unlocked player glow outline.', cat: 'cosmetics' },
+      { cmd: '/chatcolor <on|off>', desc: 'Toggle your custom chat message color.', cat: 'cosmetics' },
+      { cmd: '/tag', desc: 'Browse and equip your unlocked prestige titles.', cat: 'cosmetics' }
+    ];
+
+    let activeCategory = 'all';
+    let searchQuery = '';
+
+    const commandsGrid = document.getElementById('commands-grid');
+    const commandsEmpty = document.getElementById('commands-empty');
+    const searchInput = document.getElementById('command-search');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    function renderCommands() {
+      const filtered = commandsData.filter(item => {
+        const matchesCat = activeCategory === 'all' || item.cat === activeCategory;
+        const matchesSearch =
+          item.cmd.toLowerCase().includes(searchQuery) ||
+          item.desc.toLowerCase().includes(searchQuery) ||
+          item.cat.toLowerCase().includes(searchQuery);
+        return matchesCat && matchesSearch;
+      });
+
+      commandsGrid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        commandsEmpty.classList.remove('hidden');
+        return;
+      }
+      commandsEmpty.classList.add('hidden');
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'obsidian-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group';
+        card.onclick = () => copyText(item.cmd.split(' <')[0], `Copied command: ${item.cmd.split(' <')[0]}`);
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <code class="font-mono text-sm font-bold text-orange-300 group-hover:text-yellow-300 transition">${item.cmd}</code>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-white/5 text-gray-400 border border-white/10">
+                ${item.cat}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">${item.desc}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-gray-500 group-hover:text-orange-400 transition">
+            <span>Click to copy</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </div>
+        `;
+        commandsGrid.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderCommands();
+    });
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.category;
+        filterButtons.forEach(b => {
+          b.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface text-gray-300 border border-white/10 hover:border-orange-500/40 transition cursor-pointer';
+        });
+        btn.className = 'filter-btn active px-3.5 py-2 rounded-xl text-xs font-bold bg-spiderx-gradient text-black transition cursor-pointer';
+        renderCommands();
+      });
+    });
+
+    renderCommands();
+
+    // 6. Server Rules Accordion Toggle
+    function toggleRule(button) {
+      const card = button.parentElement;
+      const body = card.querySelector('.rule-body');
+      const chevron = card.querySelector('.rule-chevron');
+      const isHidden = body.classList.toggle('hidden');
+      chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+    // 7. Ambient Ember Particle Canvas
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.min(45, Math.floor(window.innerWidth / 30));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.8 + 0.6,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: -(Math.random() * 0.35 + 0.1),
+          alpha: Math.random() * 0.5 + 0.15
+        });
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.y < -10) {
+          p.y = canvas.height + 10;
+          p.x = Math.random() * canvas.width;
+        }
+        if (p.x < -10) p.x = canvas.width + 10;
+        if (p.x > canvas.width + 10) p.x = -10;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 165, 0, ${p.alpha})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initParticles();
+    });
+
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      initParticles();
+      animateParticles();
+    });
+  </script>
+</body>
+</html>
